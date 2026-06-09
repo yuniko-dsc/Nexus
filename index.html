@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nexus VIP — Account Manager Premium</title>
+    <meta name="description" content="Plateforme premium de gestion de compte Discord. Interface VIP élégante, tableau de bord en temps réel, favoris, badges et outils avancés.">
+    <meta name="keywords" content="Discord, VIP, Premium, Account Manager, Dashboard, Selfbot">
+    <meta name="author" content="Nexus VIP">
+    <meta name="robots" content="index, follow">
+
+    <link rel="icon" type="image/svg+xml" href="logo.svg">
+    <link rel="apple-touch-icon" href="logo.svg">
+
+    <meta property="og:title" content="Nexus VIP — Account Manager Premium">
+    <meta property="og:description" content="L'expérience ultime de gestion de compte Discord. Design premium, fonctionnalités VIP exclusives.">
+    <meta property="og:image" content="logo.svg">
+    <meta property="og:type" content="website">
+    <meta property="og:site_name" content="Nexus VIP">
+
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Nexus VIP — Account Manager Premium">
+    <meta name="twitter:description" content="Plateforme premium de gestion de compte Discord avec interface VIP élégante.">
+
+    <meta name="theme-color" content="#c9a962">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Premium Loader -->
+    <div id="app-loader">
+        <div class="loader-brand">
+            <img src="logo.svg" alt="Nexus VIP" class="brand-logo brand-logo-lg" width="88" height="88" />
+            <div class="loader-logo">NEXUS VIP</div>
+        </div>
+        <div class="loader-ring"></div>
+        <div class="loader-text">Chargement de l'expérience premium</div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">Chargement...</div>
+    </div>
+
+    <!-- ═══ LOGIN SCREEN ═══ -->
+    <div id="login-screen" class="screen active">
+        <div class="login-bg">
+            <div class="login-orb login-orb-1"></div>
+            <div class="login-orb login-orb-2"></div>
+        </div>
+        <div class="login-container">
+            <img src="logo.svg" alt="Nexus VIP" class="brand-logo brand-logo-md" width="72" height="72" />
+            <div class="vip-badge">✦ Accès Premium</div>
+            <h1 class="brand-title">Nexus VIP</h1>
+            <p class="brand-subtitle">L'expérience ultime de gestion de compte</p>
+            <p class="warning">⚠️ Les selfbots violent les conditions d'utilisation de Discord et peuvent entraîner un bannissement permanent.</p>
+            <div class="login-box">
+                <div class="input-wrapper">
+                    <span class="input-icon">🔑</span>
+                    <input type="password" id="token-input" placeholder="Entrez votre token Discord" autocomplete="off" />
+                </div>
+                <button class="btn-vip" onclick="auth.verifyToken()">Accéder à l'espace VIP</button>
+            </div>
+            <div id="login-error" class="error" style="display:none"></div>
+        </div>
+    </div>
+
+    <!-- ═══ WARNING SCREEN ═══ -->
+    <div id="warning-screen" class="screen">
+        <div class="warning-container">
+            <h1>⚠️ Avertissement Important</h1>
+            <div class="warning-box">
+                <h2>Risques liés aux selfbots :</h2>
+                <ul>
+                    <li>❌ Violation des conditions d'utilisation de Discord</li>
+                    <li>❌ Risque de bannissement permanent du compte</li>
+                    <li>❌ Perte de tous vos serveurs, amis et messages</li>
+                    <li>❌ Aucun recours possible en cas de ban</li>
+                    <li>❌ Actions irréversibles</li>
+                </ul>
+                <p class="user-info">Connecté en tant que : <span id="user-tag"></span></p>
+                <div class="avatar-container">
+                    <img id="user-avatar" src="" alt="Avatar" />
+                </div>
+            </div>
+            <div class="accept-box">
+                <label>
+                    <input type="checkbox" id="accept-risks" />
+                    Je comprends et j'accepte tous les risques
+                </label>
+                <button class="btn-vip" onclick="auth.acceptRisks()" id="accept-btn" disabled>Entrer dans Nexus VIP</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ═══ DASHBOARD SCREEN ═══ -->
+    <div id="dashboard-screen" class="screen">
+
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand-wrap">
+                    <img src="logo.svg" alt="Nexus VIP" class="brand-logo brand-logo-sm" width="40" height="40" />
+                    <div class="sidebar-brand-text">
+                        <div class="sidebar-brand">Nexus VIP</div>
+                        <div class="sidebar-vip-tag">✦ Premium Edition</div>
+                    </div>
+                </div>
+            </div>
+            <nav class="sidebar-nav" id="sidebar-nav"></nav>
+            <div class="sidebar-footer">
+                <div class="sidebar-user">
+                    <img id="sidebar-avatar" src="" alt="Avatar" />
+                    <div class="sidebar-user-info">
+                        <div class="sidebar-user-name" id="sidebar-name">—</div>
+                        <div class="sidebar-user-level" id="sidebar-level">Niv. 1</div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Area -->
+        <div class="main-area">
+            <header class="topbar">
+                <button class="menu-toggle" id="menu-toggle">☰</button>
+                <div class="search-bar">
+                    <span class="search-icon">🔍</span>
+                    <input type="text" id="global-search" placeholder="Recherche instantanée..." autocomplete="off" />
+                    <div class="search-results" id="search-results"></div>
+                </div>
+                <div class="topbar-actions">
+                    <button class="icon-btn" onclick="vip.togglePanel('notifications-panel')" title="Notifications">
+                        🔔
+                        <span class="notification-badge" id="notif-badge" style="display:none">0</span>
+                    </button>
+                    <button class="icon-btn" onclick="vip.togglePanel('activity-panel')" title="Historique">📋</button>
+                    <button class="icon-btn" onclick="vip.toggleTheme()" title="Thème" id="theme-btn">🌙</button>
+                    <button class="logout-btn" onclick="auth.logout()"><span>Déconnexion</span></button>
+                </div>
+            </header>
+
+            <main class="content-area">
+
+                <!-- HOME / Dashboard -->
+                <div class="tab-content active" id="tab-home">
+                    <div class="page-header">
+                        <h1 class="page-title">Tableau de bord</h1>
+                        <p class="page-desc">Vue d'ensemble de votre compte en temps réel</p>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">🏠</div>
+                            <div class="stat-value" id="stat-servers">0</div>
+                            <div class="stat-label">Serveurs</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">🔗</div>
+                            <div class="stat-value" id="stat-connections">0</div>
+                            <div class="stat-label">Connexions</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">📅</div>
+                            <div class="stat-value" id="stat-age">0</div>
+                            <div class="stat-label">Jours de compte</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">💎</div>
+                            <div class="stat-value" id="stat-nitro">—</div>
+                            <div class="stat-label">Abonnement</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-icon">⭐</div>
+                            <div class="stat-value" id="stat-level">1</div>
+                            <div class="stat-label">Niveau VIP</div>
+                        </div>
+                    </div>
+
+                    <div class="level-section">
+                        <div class="level-header">
+                            <span class="level-title">Progression VIP</span>
+                            <span class="level-badge" id="user-level">Niveau 1</span>
+                        </div>
+                        <div class="level-bar"><div class="level-bar-fill" id="level-bar-fill" style="width:0%"></div></div>
+                        <div class="level-info">
+                            <span id="level-xp-text">0 XP</span>
+                            <span>Prochain niveau : +100 XP</span>
+                        </div>
+                        <div class="badges-grid" id="badges-grid"></div>
+                    </div>
+
+                    <div class="page-header" style="margin-top:8px">
+                        <h2 class="page-title" style="font-size:1.2rem">Recommandations</h2>
+                        <p class="page-desc">Actions suggérées pour vous</p>
+                    </div>
+                    <div class="recommendations-grid" id="recommendations-grid"></div>
+                </div>
+
+                <!-- INFO -->
+                <div class="tab-content" id="tab-info">
+                    <div class="page-header">
+                        <h1 class="page-title">Recherche Avancée</h1>
+                        <p class="page-desc">Explorez utilisateurs, serveurs et invitations</p>
+                    </div>
+                    <div class="info-section">
+                        <div class="filter-bar">
+                            <button class="filter-chip active" onclick="infoModule.getUserInfo()">👤 Utilisateur</button>
+                            <button class="filter-chip" onclick="infoModule.getServerInfo()">🏠 Serveur</button>
+                            <button class="filter-chip" onclick="infoModule.getInviteInfo()">📨 Invitation</button>
+                        </div>
+                        <div class="input-group">
+                            <input type="text" id="info-search-id" placeholder="ID utilisateur, serveur ou code d'invitation" />
+                            <button onclick="infoModule.getUserInfo()">Rechercher</button>
+                        </div>
+                    </div>
+                    <div id="info-display" class="vip-display"></div>
+                </div>
+
+                <!-- UTILES -->
+                <div class="tab-content" id="tab-utiles">
+                    <div class="page-header">
+                        <h1 class="page-title">Utilitaires</h1>
+                        <p class="page-desc">Outils essentiels pour votre compte</p>
+                    </div>
+                    <div class="section-grid">
+                        <div class="section" data-section="friends">
+                            <button class="fav-btn" data-fav="friends" onclick="vip.toggleFavorite('friends','Gestion Amis','utiles','👥')">☆</button>
+                            <h2>👥 Gestion des amis</h2>
+                            <p class="section-desc">Gérez votre réseau social</p>
+                            <button onclick="friendsModule.deleteAllFriends()" class="danger-btn">Supprimer tous les amis</button>
+                            <button onclick="friendsModule.showMessageModal()">Envoyer un message à tous</button>
+                        </div>
+                        <div class="section" data-section="servers">
+                            <button class="fav-btn" data-fav="servers" onclick="vip.toggleFavorite('servers','Gestion Serveurs','utiles','🔇')">☆</button>
+                            <h2>🔇 Gestion des serveurs</h2>
+                            <p class="section-desc">Contrôlez les notifications serveur</p>
+                            <button onclick="serverModule.muteAllServers()">Mute tous les serveurs</button>
+                            <button onclick="serverModule.unmuteAllServers()">Unmute tous les serveurs</button>
+                        </div>
+                        <div class="section">
+                            <button class="fav-btn" data-fav="hypesquad" onclick="vip.toggleFavorite('hypesquad','HypeSquad','utiles','🎖️')">☆</button>
+                            <h2>🎖️ HypeSquad</h2>
+                            <p class="section-desc">Personnalisez votre badge</p>
+                            <select id="hypesquad-select">
+                                <option value="0">Aucune</option>
+                                <option value="1">Bravery</option>
+                                <option value="2">Brilliance</option>
+                                <option value="3">Ballance</option>
+                            </select>
+                            <button onclick="utilsModule.changeHypesquad()">Changer</button>
+                        </div>
+                        <div class="section">
+                            <button class="fav-btn" data-fav="clan" onclick="vip.toggleFavorite('clan','Clan Tag','utiles','🏷️')">☆</button>
+                            <h2>🏷️ Clan Tag</h2>
+                            <p class="section-desc">Modifiez votre tag de clan</p>
+                            <button onclick="utilsModule.showClanModal()">Modifier mon clan</button>
+                        </div>
+                        <div class="section">
+                            <h2>🔐 ID to Token</h2>
+                            <p class="section-desc">Encodeur d'identifiants</p>
+                            <button onclick="utilsModule.showIdTokenModal()">Encoder un ID</button>
+                        </div>
+                        <div class="section">
+                            <h2>💥 DDoS Vocal</h2>
+                            <p class="section-desc">Action vocale avancée</p>
+                            <button onclick="voiceModule.showDdosModal()" class="danger-btn">Lancer DDoS DM/Groupe</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOOLS -->
+                <div class="tab-content" id="tab-tools">
+                    <div class="page-header">
+                        <h1 class="page-title">Outils</h1>
+                        <p class="page-desc">Gestion avancée des messages et conversations</p>
+                    </div>
+                    <div class="section-grid">
+                        <div class="section">
+                            <button class="fav-btn" data-fav="messages" onclick="vip.toggleFavorite('messages','Gestion Messages','tools','💬')">☆</button>
+                            <h2>💬 Gestion des messages</h2>
+                            <p class="section-desc">Supprimez ou exportez vos messages</p>
+                            <input type="text" id="channel-id" placeholder="ID du salon" />
+                            <button onclick="messagesModule.deleteAllMessages()">Supprimer mes messages</button>
+                            <button onclick="messagesModule.saveMessages()">Sauvegarder en HTML</button>
+                        </div>
+                        <div class="section">
+                            <h2>👥 Outils Amis</h2>
+                            <p class="section-desc">Créez des liens d'invitation</p>
+                            <button onclick="toolsModule.createFriendLink()">Créer lien d'ami</button>
+                        </div>
+                        <div class="section">
+                            <h2>🗑️ Nettoyage</h2>
+                            <p class="section-desc">Fermez vos conversations</p>
+                            <button onclick="toolsModule.nukeDMs()" class="danger-btn">Fermer tous les DMs</button>
+                            <button onclick="toolsModule.nukeBotDMs()" class="danger-btn">Fermer DMs de bots</button>
+                            <button onclick="toolsModule.nukeGroups()" class="danger-btn">Quitter tous les groupes</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- TOKEN -->
+                <div class="tab-content" id="tab-token">
+                    <div class="page-header">
+                        <h1 class="page-title">Token</h1>
+                        <p class="page-desc">Vérification et analyse de tokens</p>
+                    </div>
+                    <div class="section-grid">
+                        <div class="section">
+                            <button class="fav-btn" data-fav="token" onclick="vip.toggleFavorite('token','Vérification Token','token','🔑')">☆</button>
+                            <h2>🔑 Vérification Token</h2>
+                            <p class="section-desc">Analysez la validité et les métadonnées</p>
+                            <button onclick="tokenModule.showCheckerModal()">Vérifier un token</button>
+                            <button onclick="tokenModule.showInfoModal()">Informations token</button>
+                        </div>
+                    </div>
+                    <div id="token-display" class="vip-display"></div>
+                </div>
+
+                <!-- WEBHOOK -->
+                <div class="tab-content" id="tab-webhook">
+                    <div class="page-header">
+                        <h1 class="page-title">Webhook</h1>
+                        <p class="page-desc">Gestion professionnelle des webhooks</p>
+                    </div>
+                    <div class="section-grid">
+                        <div class="section">
+                            <button class="fav-btn" data-fav="webhook" onclick="vip.toggleFavorite('webhook','Webhooks','webhook','🔗')">☆</button>
+                            <h2>✅ Vérification</h2>
+                            <p class="section-desc">Validez et inspectez vos webhooks</p>
+                            <button onclick="webhookModule.showCheckerModal()">Vérifier un webhook</button>
+                            <button onclick="webhookModule.showInfoModal()">Informations webhook</button>
+                        </div>
+                        <div class="section">
+                            <h2>🗑️ Suppression</h2>
+                            <p class="section-desc">Supprimez des webhooks existants</p>
+                            <button onclick="webhookModule.showDeleteModal()" class="danger-btn">Supprimer un webhook</button>
+                            <button onclick="webhookModule.showDeleteAllModal()" class="danger-btn">Supprimer tous (salon)</button>
+                        </div>
+                        <div class="section">
+                            <h2>📢 Spam</h2>
+                            <p class="section-desc">Envoi massif via webhook</p>
+                            <button onclick="webhookModule.showSpammerModal()" class="danger-btn">Spammer un webhook</button>
+                        </div>
+                    </div>
+                    <div id="webhook-display" class="vip-display"></div>
+                </div>
+
+                <!-- RAID -->
+                <div class="tab-content" id="tab-raid">
+                    <div class="page-header">
+                        <h1 class="page-title">Zone Avancée</h1>
+                        <p class="page-desc">Actions destructrices — utilisez avec précaution</p>
+                    </div>
+                    <div class="raid-warning">
+                        <h2>⚠️ ZONE DANGEREUSE</h2>
+                        <p>Ces actions sont destructrices et irréversibles. Utilisez à vos risques et périls.</p>
+                    </div>
+                    <div class="section-grid">
+                        <div class="section">
+                            <h2>💥 Actions de raid</h2>
+                            <input type="text" id="raid-server-id" placeholder="ID du serveur" />
+                            <button onclick="raidModule.showDefaceModal()" class="danger-btn">Deface</button>
+                            <button onclick="raidModule.showWebhookSpamModal()" class="danger-btn">Webhook Spam</button>
+                            <button onclick="raidModule.spamChannels()" class="danger-btn">Spam Salons</button>
+                            <button onclick="raidModule.spamRoles()" class="danger-btn">Spam Rôles</button>
+                        </div>
+                        <div class="section">
+                            <h2>🗑️ Destruction</h2>
+                            <input type="text" id="raid-server-id-2" placeholder="ID du serveur" />
+                            <button onclick="raidModule.deleteChannels()" class="danger-btn">Supprimer salons</button>
+                            <button onclick="raidModule.deleteRoles()" class="danger-btn">Supprimer rôles</button>
+                            <button onclick="raidModule.banAll()" class="danger-btn">Ban tous</button>
+                            <button onclick="raidModule.kickAll()" class="danger-btn">Kick tous</button>
+                            <button onclick="raidModule.showPruneModal()" class="danger-btn">Prune inactifs</button>
+                        </div>
+                        <div class="section">
+                            <h2>🔄 Crash Serveur</h2>
+                            <button onclick="raidModule.showRoleUpModal()" class="danger-btn">Role Up Crash</button>
+                        </div>
+                        <div class="section nuke-section">
+                            <h2>☢️ NUKE COMPLET</h2>
+                            <input type="text" id="raid-server-id-3" placeholder="ID du serveur" />
+                            <button onclick="raidModule.nuke()" class="nuke-btn">☢️ DÉTRUIRE TOUT</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- FAVORITES -->
+                <div class="tab-content" id="tab-favorites">
+                    <div class="page-header">
+                        <h1 class="page-title">Favoris</h1>
+                        <p class="page-desc">Vos outils préférés en un clic</p>
+                    </div>
+                    <div class="favorites-grid" id="favorites-list">
+                        <div class="panel-empty">Aucun favori. Cliquez sur ☆ sur les outils pour les ajouter.</div>
+                    </div>
+                </div>
+
+                <!-- PROFILE -->
+                <div class="tab-content" id="tab-profile">
+                    <div class="page-header">
+                        <h1 class="page-title">Profil VIP</h1>
+                        <p class="page-desc">Votre identité sur la plateforme</p>
+                    </div>
+                    <div class="profile-hero">
+                        <div class="profile-avatar-wrap">
+                            <img id="profile-avatar" src="" alt="Avatar" />
+                        </div>
+                        <div class="profile-info">
+                            <h2 id="profile-name">—</h2>
+                            <p id="profile-tag">@—</p>
+                            <p style="font-size:0.78rem;color:var(--text-muted);margin-top:4px">ID: <span id="profile-id">—</span></p>
+                            <div class="profile-stats">
+                                <div class="profile-stat">
+                                    <div class="profile-stat-value" id="profile-level">1</div>
+                                    <div class="profile-stat-label">Niveau</div>
+                                </div>
+                                <div class="profile-stat">
+                                    <div class="profile-stat-value" id="profile-xp">0</div>
+                                    <div class="profile-stat-label">XP Total</div>
+                                </div>
+                                <div class="profile-stat">
+                                    <div class="profile-stat-value" id="profile-age">0</div>
+                                    <div class="profile-stat-label">Jours</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="badges-grid" id="profile-badges"></div>
+                </div>
+
+                <!-- SETTINGS -->
+                <div class="tab-content" id="tab-settings">
+                    <div class="page-header">
+                        <h1 class="page-title">Paramètres</h1>
+                        <p class="page-desc">Personnalisez votre expérience VIP</p>
+                    </div>
+                    <div class="settings-grid">
+                        <div class="setting-card">
+                            <h3>🎨 Apparence</h3>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Thème clair</div>
+                                    <div class="setting-desc">Activer le mode clair premium</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="theme-toggle" onchange="vip.toggleTheme(true)" />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Couleur d'accent</div>
+                                    <div class="setting-desc">Personnalisez la couleur premium</div>
+                                </div>
+                            </div>
+                            <div class="color-picker-row">
+                                <div class="color-swatch active" data-color="gold" style="background:#c9a962" onclick="vip.setAccent('gold')"></div>
+                                <div class="color-swatch" data-color="rose" style="background:#e8a0bf" onclick="vip.setAccent('rose')"></div>
+                                <div class="color-swatch" data-color="emerald" style="background:#50c878" onclick="vip.setAccent('emerald')"></div>
+                                <div class="color-swatch" data-color="sapphire" style="background:#4a7cff" onclick="vip.setAccent('sapphire')"></div>
+                                <div class="color-swatch" data-color="amethyst" style="background:#9b6dff" onclick="vip.setAccent('amethyst')"></div>
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <h3>⚙️ Préférences</h3>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Animations</div>
+                                    <div class="setting-desc">Activer les animations fluides</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="anim-toggle" checked onchange="vip.saveSetting('animations', this.checked)" />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Notifications toast</div>
+                                    <div class="setting-desc">Alertes visuelles en temps réel</div>
+                                </div>
+                                <label class="toggle-switch">
+                                    <input type="checkbox" id="sound-toggle" onchange="vip.saveSetting('sounds', this.checked)" />
+                                    <span class="toggle-slider"></span>
+                                </label>
+                            </div>
+                        </div>
+                        <div class="setting-card">
+                            <h3>🗄️ Données</h3>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Effacer les données locales</div>
+                                    <div class="setting-desc">Favoris, historique, XP et badges</div>
+                                </div>
+                                <button class="danger-btn" onclick="vip.clearData()" style="padding:8px 16px;font-size:0.78rem">Effacer</button>
+                            </div>
+                            <div class="setting-row">
+                                <div>
+                                    <div class="setting-label">Version</div>
+                                    <div class="setting-desc">Nexus VIP Premium Edition</div>
+                                </div>
+                                <span style="color:var(--text-gold);font-size:0.85rem;font-weight:600">v2.0</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Output Log -->
+                <div class="output-section">
+                    <div class="output-header">
+                        <div class="output-header-left">
+                            <span class="output-header-icon">📋</span>
+                            <div>
+                                <h3>Journal d'activité</h3>
+                                <p class="output-header-desc">Suivi en temps réel de vos opérations</p>
+                            </div>
+                        </div>
+                        <button class="output-clear" onclick="clearOutput()">Effacer</button>
+                    </div>
+                    <div id="output" class="output">
+                        <div class="output-empty">Aucune activité pour le moment</div>
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <!-- Side Panels -->
+    <div class="panel-overlay" id="panel-overlay"></div>
+
+    <div class="side-panel" id="notifications-panel">
+        <div class="panel-header">
+            <h3>🔔 Notifications</h3>
+            <button class="close" onclick="vip.closePanels()">&times;</button>
+        </div>
+        <div class="panel-body" id="notifications-list"></div>
+    </div>
+
+    <div class="side-panel" id="activity-panel">
+        <div class="panel-header">
+            <h3>📋 Historique</h3>
+            <button class="close" onclick="vip.closePanels()">&times;</button>
+        </div>
+        <div class="panel-body" id="activity-list"></div>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <button class="close" onclick="ui.closeModal()">&times;</button>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- Hidden legacy elements for compatibility -->
+    <img id="dash-avatar" src="" alt="" style="display:none" />
+    <span id="dash-username" style="display:none"></span>
+
+    <script src="js/config.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/vip.js"></script>
+    <script src="js/ui.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/htmlGenerator.js"></script>
+    <script src="js/info.js"></script>
+    <script src="js/friends.js"></script>
+    <script src="js/messages.js"></script>
+    <script src="js/server.js"></script>
+    <script src="js/utils-module.js"></script>
+    <script src="js/voice.js"></script>
+    <script src="js/tools.js"></script>
+    <script src="js/token.js"></script>
+    <script src="js/webhook.js"></script>
+    <script src="js/raid.js"></script>
+</body>
+</html>
